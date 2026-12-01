@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,"Noto Sans Thai",sans-serif;background:#f1f5f9;color:#1e293b}
 header{
-  background-image:('https://tse1.mm.bing.net/th/id/OIP.KJBBOLKrjGUcA6UaUMpfogHaC9?r=0&rs=1&pid=ImgDetMain&o=7&rm=3');
+  background-image:('https://drive.google.com/file/d/1XpwChqYvx1G66BnCz56WoP2o0WJV5IzF/view?usp=drive_link');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -95,7 +95,7 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
 
   <section id="scan" class="page">
     <div class="card">
-      <h2>📷 สแกนเข้า-ออกโรงเรียน</h2>
+      <h2>📷 สแกนเข้าโรงเรียน</h2>
       <div class="camera-box">
         <video id="scanVideo" autoplay muted playsinline></video>
         <div class="row">
@@ -123,7 +123,16 @@ video{width:100%;max-width:640px;border-radius:15px;background:#000;display:bloc
     <div class="card">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>รหัสนักเรียน</th><th>ชื่อ</th><th>ระดับชั้น</th><th>ห้อง</th><th>เวลาเข้า</th><th>เวลาออก</th><th>สถานะ</th></tr></thead>
+          <thead><tr>
+            <th>รหัสนักเรียน</th>
+            <th>ชื่อ</th>
+            <th>ระดับชั้น</th>
+            <th>ห้อง</th>
+            <th>วันที่</th>
+            <th>เวลาเข้า</th>
+            <th>เวลาออก</th>
+            <th>สถานะ</th>
+          </tr></thead>
           <tbody id="reportBody"><tr><td colspan="7">เลือกเงื่อนไขแล้วกดค้นหารายงาน</td></tr></tbody>
         </table>
       </div>
@@ -381,7 +390,7 @@ async function startScan() {
     scanStream = await openCamera('scanVideo');
     scanRunning = true;
     document.getElementById('scanStartButton').disabled = true;
-    setStatus('scanStatus', 'กำลังสแกนใบหน้า... สแกนครั้งแรก = เข้า / ครั้งถัดไป = ออก', 'good');
+    setStatus('scanStatus', 'กำลังสแกนใบหน้า เข้า');
     scanLoop();
   } catch (e) {
     console.error(e);
@@ -424,8 +433,6 @@ async function scanLoop() {
 
       if (result.success && result.action === 'check-in') {
         setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลาเข้า ${result.time} แล้ว`, 'good');
-      } else if (result.success && result.action === 'check-out') {
-        setStatus('scanStatus', `✅ ${match.student.name} บันทึกเวลาออก ${result.time} แล้ว`, 'good');
       } else if (result.cooldown) {
         setStatus('scanStatus', result.message, 'warn');
       } else if (result.alreadyComplete) {
@@ -501,7 +508,7 @@ async function loadReport() {
       const tr = document.createElement('tr');
       [
         row.studentId, row.name, row.classLevel, row.room,
-        row.checkInTime || '-', row.checkOutTime || 'ยังไม่สแกนออก',
+        row.checkInTime || '-',
         row.status || 'มา'
       ].forEach(value => {
         const td = document.createElement('td');
